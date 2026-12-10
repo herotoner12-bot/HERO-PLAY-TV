@@ -16,6 +16,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Unzip project if it was uploaded as a zip
+        run: |
+          if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)" ]; then
+            ZIP=$(find . -maxdepth 2 -name '*.zip' -not -path './.git/*' | head -n 1)
+            if [ -n "$ZIP" ]; then
+              echo "Extracting $ZIP"
+              unzip -q -o "$ZIP" -d "$RUNNER_TEMP/proj"
+              mkdir -p "$GITHUB_WORKSPACE/_project"
+              cp -r "$RUNNER_TEMP"/proj/. "$GITHUB_WORKSPACE/_project/"
+            fi
+          fi
+
       - name: Locate Gradle project
         run: |
           FILE=$(find . -name settings.gradle.kts -not -path "*/.git/*" | head -n 1)
